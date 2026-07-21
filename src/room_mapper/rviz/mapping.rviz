@@ -1,0 +1,66 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Tree Height: 500
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Enabled: true
+      Name: Grid
+      Cell Size: 1
+      Plane Cell Count: 20
+      Value: true
+    - Class: rviz_default_plugins/PointCloud2
+      Enabled: true
+      Name: LiveScan
+      Topic:
+        Value: /rslidar_points
+        Depth: 5
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+      Color Transformer: Intensity
+      Channel Name: intensity
+      Style: Points
+      Size (Pixels): 2
+      Use rainbow: true
+      Autocompute Intensity Bounds: true
+      Value: true
+    - Class: rviz_default_plugins/PointCloud2
+      Enabled: true
+      Name: RoomMap
+      Topic:
+        Value: /room_map
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Color Transformer: AxisColor
+      Axis: Z
+      Style: Points
+      Size (Pixels): 2
+      Autocompute Value Bounds: true
+      Value: true
+  Global Options:
+    Background Color: 25; 25; 30
+    Fixed Frame: rslidar
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 15
+      Pitch: 0.5
+      Yaw: 0.8
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+      Name: Current View
+Window Geometry:
+  Height: 900
+  Width: 1400
