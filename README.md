@@ -1,8 +1,16 @@
 # 3D Room Mapping — RoboSense Helios 32 (H32F70)
 
-ROS 2 Jazzy workspace that reads a RoboSense Helios 32 over Ethernet and builds
-a dense 3D point-cloud map of a room from a stationary sensor. Output is a
-PCD/PLY file (XYZ + intensity, 2 cm voxel resolution by default).
+Build a 3D point-cloud map of a room with a stationary RoboSense Helios 32 (H32F70) LiDAR. This ROS 2 Jazzy workspace receives scans over Ethernet, accumulates them into a voxel-averaged map, and exports PCD and PLY files with XYZ and intensity data.
+
+## Overview
+
+The RoboSense driver streams LiDAR scans to the room mapper, which publishes an accumulated map on `/room_map` for visualization in RViz or Foxglove. The mapper can save point clouds to disk or reset the map. Voxel size and range are configurable; the default voxel size is 2 cm.
+
+The workflow assumes a stationary sensor. For fuller coverage, capture from multiple positions and register the saved clouds. See [Known limitations](#known-limitations).
+
+## Getting started
+
+Follow the hardware and network setup below, then clone and build the workspace, run the mapping launch file, and save the map. Configuration and troubleshooting notes follow the setup guide.
 
 ## Packages
 
@@ -86,10 +94,22 @@ colcon build --symlink-install --cmake-args -DDISABLE_PCAP_PARSE=ON \
 
 ## 4. Run
 
+Source the workspace and launch the driver, accumulator, and RViz with default settings:
+
 ```bash
 source install/setup.bash
-ros2 launch room_mapper mapping.launch.py            # driver + accumulator + RViz
+ros2 launch room_mapper mapping.launch.py
+```
+
+For a headless run, use this launch command instead:
+
+```bash
 ros2 launch room_mapper mapping.launch.py use_rviz:=false
+```
+
+To change the voxel size and maximum range, for example:
+
+```bash
 ros2 launch room_mapper mapping.launch.py leaf_size:=0.01 max_range:=15.0
 ```
 
@@ -102,9 +122,16 @@ The accumulator logs progress every 50 frames. The map typically saturates
 
 ## 5. Save the map
 
+In a sourced terminal, save the accumulated map. The service writes `room_map_<stamp>.pcd` and `room_map_<stamp>.ply` to the configured `save_dir`:
+
 ```bash
-ros2 service call /save_map  std_srvs/srv/Trigger   # -> maps/room_map_<stamp>.pcd + .ply
-ros2 service call /reset_map std_srvs/srv/Trigger   # clear and start over
+ros2 service call /save_map std_srvs/srv/Trigger
+```
+
+To clear the accumulated map and start over, call the reset service:
+
+```bash
+ros2 service call /reset_map std_srvs/srv/Trigger
 ```
 
 View saved maps with `pcl_viewer <file>.pcd`, CloudCompare, or MeshLab.
